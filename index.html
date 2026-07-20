@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kavach — clickable prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --maroon:#8E1B22; --maroon-d:#6E1319; --gold:#C0872C; --green:#0E7A5F; --green-bg:#E4F1EC;
+  --amber:#B5591F; --amber-bg:#FBEDE2; --ink:#211A1C; --mute:#726A6D; --canvas:#F2F2F4;
+  --card:#FFFFFF; --line:#E7E4E6; --frame:#1C1618;
+  --disp:'Bricolage Grotesque',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);background:radial-gradient(circle at 50% 0%,#2A2023,#161113);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 12px;color:var(--ink)}
+.tag{color:#B8ADB0;font-size:12.5px;text-align:center;max-width:380px;line-height:1.5}
+.tag b{color:#E9DFE2}
+
+/* phone */
+.phone{width:390px;max-width:96vw;height:min(844px,86vh);background:var(--canvas);border-radius:40px;
+  box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 11px #0d0a0b,0 0 0 13px #2a2224;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:26px;background:#0d0a0b;border-radius:0 0 18px 18px;z-index:60}
+
+.stack{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;
+  padding:44px 18px 96px;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.screen::-webkit-scrollbar{width:0}
+
+/* shared */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.wm{font-family:var(--disp);font-weight:700;font-size:20px;color:var(--maroon);letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.wm .dot{width:22px;height:22px;border-radius:6px;background:var(--maroon);display:grid;place-items:center}
+.wm .dot svg{width:13px;height:13px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}
+.back{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;font-size:15px;background:none;border:none;cursor:pointer;padding:4px 0}
+.back svg{width:18px;height:18px}
+h1.s{font-family:var(--disp);font-weight:700;font-size:25px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 4px}
+.sub{color:var(--mute);font-size:14px;line-height:1.5;margin-bottom:18px}
+.greet{color:var(--mute);font-size:13px}
+.name{font-family:var(--disp);font-weight:600;font-size:19px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.row{display:flex;align-items:center;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--maroon);color:#fff;border:none;
+  border-radius:14px;padding:15px;font-family:var(--body);font-weight:600;font-size:15.5px;cursor:pointer;transition:transform .1s,background .15s}
+.btn:hover{background:var(--maroon-d)} .btn:active{transform:scale(.985)}
+.btn.ghost{background:transparent;color:var(--maroon);border:1.5px solid var(--line)}
+.btn.gold{background:var(--gold)} .btn.gold:hover{background:#A5741F}
+.btn.green{background:var(--green)} .btn.green:hover{background:#0A5E48}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#F0EEF0;border:1px solid var(--line);border-radius:999px;
+  padding:7px 13px;font-size:12.5px;color:var(--ink);cursor:pointer;font-weight:500}
+.chip:hover{border-color:var(--maroon);color:var(--maroon)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.pill.green{background:var(--green-bg);color:var(--green)}
+.pill.amber{background:var(--amber-bg);color:var(--amber)}
+
+/* hero protection */
+.hero{background:linear-gradient(150deg,#0E7A5F,#0B6650);color:#fff;border-radius:24px;padding:22px;position:relative;overflow:hidden}
+.hero .shield{position:absolute;right:-14px;top:-14px;opacity:.16}
+.hero .shield svg{width:120px;height:120px}
+.hero .lab{font-size:12.5px;opacity:.85;letter-spacing:.02em}
+.hero .big{font-family:var(--disp);font-weight:700;font-size:27px;margin:2px 0 12px;letter-spacing:-.01em}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap}
+.hero .m{background:rgba(255,255,255,.16);border-radius:10px;padding:7px 11px;font-size:12.5px}
+.hero .m b{font-weight:600}
+
+.section-t{font-family:var(--disp);font-weight:600;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:20px 2px 10px}
+
+/* quick actions */
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qa button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;text-align:left;cursor:pointer;
+  display:flex;flex-direction:column;gap:9px;transition:border-color .15s,transform .1s}
+.qa button:hover{border-color:var(--maroon)} .qa button:active{transform:scale(.98)}
+.qa .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.qa .ic svg{width:18px;height:18px}
+.qa .t{font-weight:600;font-size:13.5px;line-height:1.25}
+
+/* list rows */
+.lrow{display:flex;align-items:flex-start;gap:11px;padding:11px 0}
+.lrow .ic{flex-shrink:0;margin-top:1px}
+.lrow .ic svg{width:19px;height:19px}
+.lrow .tx{font-size:14px;line-height:1.4}
+.lrow .tx small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.divide{height:1px;background:var(--line);margin:2px 0}
+
+/* tabbar */
+.tabbar{height:64px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:stretch;z-index:50}
+.tabbar button{flex:1;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute);font-size:10.5px;font-weight:500}
+.tabbar button svg{width:21px;height:21px}
+.tabbar button.on{color:var(--maroon)}
+
+/* claim progress */
+.prog{display:flex;gap:6px;margin-bottom:18px}
+.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--maroon)}
+.opt{display:flex;align-items:center;gap:13px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px;cursor:pointer;text-align:left;margin-bottom:10px;transition:border-color .15s,transform .1s;font-family:var(--body)}
+.opt:hover{border-color:var(--maroon)} .opt:active{transform:scale(.99)}
+.opt .ic{width:40px;height:40px;border-radius:12px;background:#F4EEEF;display:grid;place-items:center;flex-shrink:0}
+.opt .ic svg{width:20px;height:20px}
+.opt .t{font-weight:600;font-size:15px} .opt .d{color:var(--mute);font-size:12.5px;margin-top:1px}
+.opt .arr{margin-left:auto;color:var(--mute)}
+
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.photos .ph{aspect-ratio:1;border-radius:12px;background:#EDE9EB;display:grid;place-items:center;color:var(--mute)}
+.photos .ph.add{border:1.5px dashed #C9C2C5;background:#F7F5F6;cursor:pointer}
+.photos .ph.add:hover{border-color:var(--maroon);color:var(--maroon)}
+.photos .ph.filled{background:linear-gradient(135deg,#C9BEC0,#A99EA1)}
+.field{width:100%;border:1px solid var(--line);border-radius:14px;padding:13px;font-family:var(--body);font-size:14px;resize:none;color:var(--ink)}
+.field:focus{outline:none;border-color:var(--maroon)}
+.loc{display:flex;align-items:center;gap:9px;background:var(--green-bg);color:var(--green);border-radius:12px;padding:11px 13px;font-size:13px;font-weight:500;margin:2px 0 4px}
+.loc svg{width:17px;height:17px}
+
+/* success */
+.center-screen{align-items:center;justify-content:center;text-align:center;padding-top:44px}
+.tick{width:88px;height:88px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin-bottom:20px}
+.tick svg{width:44px;height:44px}
+.tick.gold{background:#F7EDD9}
+
+/* tracking stepper */
+.step{display:flex;gap:14px;position:relative;padding-bottom:22px}
+.step:last-child{padding-bottom:0}
+.step .marker{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;z-index:2;background:#fff;border:2px solid var(--line)}
+.step .marker svg{width:15px;height:15px}
+.step.done .marker{background:var(--green);border-color:var(--green)}
+.step.now .marker{background:var(--maroon);border-color:var(--maroon)}
+.step .line{position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--line);z-index:1}
+.step.done .line{background:var(--green)}
+.step .st{font-weight:600;font-size:15px} .step.pending .st{color:var(--mute)}
+.step .sd{color:var(--mute);font-size:12.5px;margin-top:2px;line-height:1.4}
+
+/* chat */
+.bubble{max-width:82%;padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.45;margin-bottom:10px}
+.bubble.bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+.bubble.me{background:var(--maroon);color:#fff;margin-left:auto;border-bottom-right-radius:5px}
+.note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;font-size:13px;color:var(--mute);line-height:1.5;display:flex;gap:9px}
+.note svg{width:17px;height:17px;flex-shrink:0;color:var(--gold);margin-top:1px}
+
+:focus-visible{outline:2px solid var(--maroon);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<p class="tag"><b>Kavach</b> — clickable prototype. Tap through: renew from home, understand your cover, or file a claim (the hero flow) and track it live.</p>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="stack" id="stack">
+
+  <!-- ===== HOME ===== -->
+  <section class="screen active" data-screen="home" data-tab="home">
+    <div class="topbar">
+      <div class="wm"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 3l7 3v6c0 4-3 7-7 8-4-1-7-4-7-8V6l7-3z"/></svg></span>Kavach</div>
+      <div class="avatar">R</div>
+    </div>
+    <div class="greet">Good evening,</div>
+    <div class="name" style="margin-bottom:16px">Rohan</div>
+
+    <div class="hero">
+      <div class="shield"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l8 3.5v6.5c0 4.6-3.4 8.3-8 9.5-4.6-1.2-8-4.9-8-9.5V5.5L12 2z"/></svg></div>
+      <div class="lab">Your protection</div>
+      <div class="big">You're protected</div>
+      <div class="meta">
+        <div class="m"><b>Motor</b> · active</div>
+        <div class="m">Renews in <b>12 days</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:13px;border-color:#F0DAC8;background:var(--amber-bg)">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:14.5px;color:var(--amber)">Renewal coming up</div>
+        <div style="font-size:12.5px;color:#8A5535;margin-top:2px">Renew now so your cover never lapses.</div>
+      </div>
+      <button class="btn gold" style="width:auto;padding:11px 16px" onclick="go('renew')">Renew</button>
+    </div>
+
+    <div class="section-t">Do something</div>
+    <div class="qa">
+      <button onclick="go('coverage')"><span class="ic" style="background:#EAF1FB"><svg viewBox="0 0 24 24" fill="none" stroke="#2C63B5" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="t">Understand my cover</span></button>
+      <button onclick="startClaim()"><span class="ic" style="background:#FBE9E4"><svg viewBox="0 0 24 24" fill="none" stroke="#C24A2E" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6A2 2 0 0022 18L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span><span class="t">Start a claim</span></button>
+      <button onclick="go('wallet')"><span class="ic" style="background:#EDE7F3"><svg viewBox="0 0 24 24" fill="none" stroke="#6B4E9E" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></span><span class="t">My policies</span></button>
+      <button onclick="go('help')"><span class="ic" style="background:var(--green-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="#0E7A5F" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><span class="t">Ask Kavach</span></button>
+    </div>
+
+    <div class="section-t">Looking out for you</div>
+    <div class="card" style="display:flex;gap:12px;align-items:flex-start">
+      <div style="width:38px;height:38px;border-radius:11px;background:var(--green-bg);display:grid;place-items:center;flex-shrink:0"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#0E7A5F" stroke-width="2"><path d="M20 16.6A5 5 0 0018 7h-1.3A8 8 0 103 15"/></svg></div>
+      <div><div style="font-weight:600;font-size:14px">Monsoon's almost here</div>
+      <div style="color:var(--mute);font-size:12.5px;line-height:1.45;margin-top:2px">Good news — your motor cover includes flood and storm damage. <span style="color:var(--maroon);font-weight:600;cursor:pointer" onclick="go('coverage')">See what's covered</span></div></div>
+    </div>
+  </section>
+
+  <!-- ===== COVERAGE ===== -->
+  <section class="screen" data-screen="coverage" data-tab="home">
+    <button class="back" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+    <h1 class="s" style="margin-top:10px">Your motor cover,<br>in plain English</h1>
+    <div class="sub">No jargon. Here's what actually happens when things go wrong.</div>
+
+    <div class="card">
+      <div style="font-weight:600;font-size:13px;color:var(--green);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">You're covered for</div>
+      <div class="lrow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0E7A5F" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="tx">Damage to your car in an accident<small>Repairs paid, minus your fixed excess</small></span></div>
+      <div class="divide"></div>
+      <div class="lrow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0E7A5F" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="tx">Injury or damage you cause to others<small>Third-party cover, as required by law</small></span></div>
+      <div class="divide"></div>
+      <div class="lrow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0E7A5F" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="tx">Theft of your vehicle<small>Its current market value, if it's stolen</small></span></div>
+      <div class="divide"></div>
+      <div class="lrow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0E7A5F" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg></span><span class="tx">Fire, floods and storms<small>Natural disasters and fire damage</small></span></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div style="font-weight:600;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Not covered</div>
+      <div class="lrow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B0A7AA" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></span><span class="tx" style="color:var(--mute)">Normal wear and tear</span></div>
+      <div class="divide"></div>
+      <div class="lrow"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B0A7AA" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></span><span class="tx" style="color:var(--mute)">Driving without a valid licence, or after drinking</span></div>
+    </div>
+    <button class="btn ghost" style="margin-top:16px" onclick="go('help')">Still unsure? Ask Kavach</button>
+  </section>
+
+  <!-- ===== RENEW ===== -->
+  <section class="screen" data-screen="renew" data-tab="home">
+    <button class="back" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+    <h1 class="s" style="margin-top:10px">Renew your motor cover</h1>
+    <div class="sub">Same cover, same car — pre-filled and ready. One tap and you're set for another year.</div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><div style="font-weight:600;font-size:16px;font-family:var(--disp)">IndusInd Motor Secure</div><span class="pill amber">Expires in 12 days</span></div>
+      <div class="divide" style="margin:14px 0"></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:9px"><span style="color:var(--mute);font-size:13.5px">Vehicle</span><span style="font-weight:500;font-size:13.5px">KA-01 · Hatchback</span></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:9px"><span style="color:var(--mute);font-size:13.5px">Cover</span><span style="font-weight:500;font-size:13.5px">Comprehensive (unchanged)</span></div>
+      <div class="row" style="justify-content:space-between"><span style="color:var(--mute);font-size:13.5px">Premium</span><span style="font-weight:600;font-size:16px;color:var(--maroon)">₹7,400</span></div>
+    </div>
+    <div class="note" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Paid straight from your IndusInd account — no card details to re-enter.</div>
+    <button class="btn gold" style="margin-top:16px" onclick="go('renewDone')">Renew in one tap · ₹7,400</button>
+  </section>
+
+  <section class="screen center-screen" data-screen="renewDone" data-tab="home">
+    <div class="tick gold"><svg viewBox="0 0 24 24" fill="none" stroke="#B5891F" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div>
+    <h1 class="s">You're covered till 2027</h1>
+    <div class="sub" style="text-align:center;max-width:260px">Renewed. Nothing else to do — we'll remind you again next year, well before it's due.</div>
+    <button class="btn" style="max-width:220px" onclick="go('home')">Back to home</button>
+  </section>
+
+  <!-- ===== WALLET ===== -->
+  <section class="screen" data-screen="wallet" data-tab="wallet">
+    <div class="topbar"><div class="wm"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 3l7 3v6c0 4-3 7-7 8-4-1-7-4-7-8V6l7-3z"/></svg></span>Kavach</div><div class="avatar">R</div></div>
+    <h1 class="s">Your policies</h1>
+    <div class="sub">One profile, one wallet — every policy in a single place.</div>
+
+    <div class="card" style="cursor:pointer" onclick="go('coverage')">
+      <div class="row" style="justify-content:space-between">
+        <div class="row"><div style="width:42px;height:42px;border-radius:12px;background:#FBE9E4;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#C24A2E" stroke-width="2"><path d="M5 17h14M6 17l1.5-5h9L18 17M7 12l1-4h8l1 4"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></div>
+        <div><div style="font-weight:600;font-size:15.5px;font-family:var(--disp)">Motor Secure</div><div style="font-size:12.5px;color:var(--mute)">KA-01 · Comprehensive</div></div></div>
+        <span class="pill green"><span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>Active</span>
+      </div>
+    </div>
+
+    <div class="section-t">Complete your protection</div>
+    <div class="card" style="border-style:dashed;background:transparent;display:flex;align-items:center;gap:13px;margin-bottom:10px">
+      <div style="width:42px;height:42px;border-radius:12px;background:#EAF1FB;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#2C63B5" stroke-width="2"><path d="M12 21s-7-4.5-7-10a4 4 0 018-1 4 4 0 018 1c0 5.5-7 10-7 10z"/></svg></div>
+      <div style="flex:1"><div style="font-weight:600;font-size:14.5px">Health cover</div><div style="font-size:12.5px;color:var(--mute)">Not added yet</div></div>
+      <button class="chip">+ Add</button>
+    </div>
+    <div class="card" style="border-style:dashed;background:transparent;display:flex;align-items:center;gap:13px">
+      <div style="width:42px;height:42px;border-radius:12px;background:#EDE7F3;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#6B4E9E" stroke-width="2"><path d="M3 11l9-7 9 7M5 10v9h14v-9"/></svg></div>
+      <div style="flex:1"><div style="font-weight:600;font-size:14.5px">Home cover</div><div style="font-size:12.5px;color:var(--mute)">Not added yet</div></div>
+      <button class="chip">+ Add</button>
+    </div>
+    <div class="note" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4-3 7-7 8-4-1-7-4-7-8V6l7-3z"/></svg>Add health and home when you're ready — same profile, same simple claims, same wallet.</div>
+  </section>
+
+  <!-- ===== CLAIM 1: type ===== -->
+  <section class="screen" data-screen="claimType" data-tab="claims">
+    <button class="back" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>Cancel</button>
+    <div class="prog" style="margin-top:14px"><i class="on"></i><i></i><i></i><i></i></div>
+    <h1 class="s">What happened?</h1>
+    <div class="sub">Take a breath — we'll walk you through it, step by step. No forms, no jargon.</div>
+    <button class="opt" onclick="go('claimCapture')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#C24A2E" stroke-width="2"><path d="M5 17h14M6 17l1.5-5h9L18 17"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg></span><span><span class="t">Accident</span><span class="d">A collision or damage while driving</span></span><span class="arr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="opt" onclick="go('claimCapture')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#C24A2E" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><span><span class="t">Theft</span><span class="d">Your vehicle was stolen</span></span><span class="arr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="opt" onclick="go('claimCapture')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#C24A2E" stroke-width="2"><path d="M20 16.6A5 5 0 0018 7h-1.3A8 8 0 103 15"/></svg></span><span><span class="t">Weather or other damage</span><span class="d">Flood, storm, fire or vandalism</span></span><span class="arr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  </section>
+
+  <!-- ===== CLAIM 2: capture ===== -->
+  <section class="screen" data-screen="claimCapture" data-tab="claims">
+    <button class="back" onclick="go('claimType')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+    <div class="prog" style="margin-top:14px"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    <h1 class="s">Show us the damage</h1>
+    <div class="sub">A few photos help us settle faster. Tap to add — that's all.</div>
+    <div class="photos">
+      <div class="ph add" onclick="addPhoto(this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div class="ph add" onclick="addPhoto(this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div class="ph add" onclick="addPhoto(this)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+    </div>
+    <div class="loc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-10a7 7 0 0114 0c0 5.5-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>Location detected — MG Road, Bengaluru</div>
+    <div class="section-t" style="margin-top:14px">In your own words (optional)</div>
+    <textarea class="field" rows="3" placeholder="e.g. A car hit my rear bumper at the signal…"></textarea>
+    <button class="btn" style="margin-top:16px" onclick="go('claimReview')">Continue</button>
+  </section>
+
+  <!-- ===== CLAIM 3: review ===== -->
+  <section class="screen" data-screen="claimReview" data-tab="claims">
+    <button class="back" onclick="go('claimCapture')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+    <div class="prog" style="margin-top:14px"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+    <h1 class="s">Quick check, then done</h1>
+    <div class="sub">Here's what you're sending. Change anything, or submit.</div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:11px"><span style="color:var(--mute);font-size:13.5px">Type</span><span style="font-weight:600;font-size:13.5px">Accident</span></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:11px"><span style="color:var(--mute);font-size:13.5px">Photos</span><span style="font-weight:600;font-size:13.5px" id="photoCount">3 added</span></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:11px"><span style="color:var(--mute);font-size:13.5px">Location</span><span style="font-weight:600;font-size:13.5px">MG Road, Bengaluru</span></div>
+      <div class="row" style="justify-content:space-between"><span style="color:var(--mute);font-size:13.5px">Policy</span><span style="font-weight:600;font-size:13.5px">Motor Secure</span></div>
+    </div>
+    <div class="note" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4-3 7-7 8-4-1-7-4-7-8V6l7-3z"/></svg>No paperwork to upload. We handle the surveyor and the garage from here.</div>
+    <button class="btn" style="margin-top:16px" onclick="go('claimSubmitted')">Submit claim</button>
+  </section>
+
+  <!-- ===== CLAIM 4: submitted ===== -->
+  <section class="screen center-screen" data-screen="claimSubmitted" data-tab="claims">
+    <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#0E7A5F" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div>
+    <h1 class="s">We've got it</h1>
+    <div class="sub" style="text-align:center;max-width:280px">Claim <b>#KV-4821</b> is raised. You don't need to chase anyone — we'll message you at every step.</div>
+    <button class="btn green" style="max-width:240px" onclick="go('claimTrack')">Track your claim</button>
+    <button class="back" style="margin-top:14px;justify-content:center" onclick="go('home')">Back to home</button>
+  </section>
+
+  <!-- ===== CLAIM 5: tracking ===== -->
+  <section class="screen" data-screen="claimTrack" data-tab="claims">
+    <button class="back" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>Home</button>
+    <h1 class="s" style="margin-top:10px">Claim #KV-4821</h1>
+    <div class="sub">Accident · Motor Secure · raised just now</div>
+    <div class="card">
+      <div class="step done"><div class="line"></div><div class="marker"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div><div><div class="st">Received</div><div class="sd">We've got your claim and photos.</div></div></div>
+      <div class="step now"><div class="line"></div><div class="marker"><span style="width:8px;height:8px;border-radius:50%;background:#fff"></span></div><div><div class="st">Under review</div><div class="sd">A surveyor is assessing the damage. Usually within a day.</div></div></div>
+      <div class="step pending"><div class="line"></div><div class="marker"></div><div><div class="st">Approved</div><div class="sd">We'll confirm the amount and the garage.</div></div></div>
+      <div class="step pending"><div class="marker"></div><div><div class="st">Settled</div><div class="sd">Repairs done or money in your account.</div></div></div>
+    </div>
+    <div class="note" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>You'll get a message at each stage — no need to check back.</div>
+    <button class="btn ghost" style="margin-top:14px" onclick="go('claimResolved')">Preview: how "settled" looks</button>
+  </section>
+
+  <!-- ===== CLAIM 6: resolved ===== -->
+  <section class="screen" data-screen="claimResolved" data-tab="claims">
+    <button class="back" onclick="go('claimTrack')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+    <div class="tick" style="margin:16px auto 18px"><svg viewBox="0 0 24 24" fill="none" stroke="#0E7A5F" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div>
+    <h1 class="s" style="text-align:center">Claim settled</h1>
+    <div class="sub" style="text-align:center;max-width:280px;margin-left:auto;margin-right:auto">Your repair is covered. Here's the plain-English summary.</div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:11px"><span style="color:var(--mute);font-size:13.5px">Claim</span><span style="font-weight:600;font-size:13.5px">#KV-4821 · Accident</span></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:11px"><span style="color:var(--mute);font-size:13.5px">Repair cost</span><span style="font-weight:600;font-size:13.5px">₹52,000</span></div>
+      <div class="row" style="justify-content:space-between;margin-bottom:11px"><span style="color:var(--mute);font-size:13.5px">Your excess</span><span style="font-weight:600;font-size:13.5px">− ₹4,000</span></div>
+      <div class="divide" style="margin:6px 0 12px"></div>
+      <div class="row" style="justify-content:space-between"><span style="font-weight:600;font-size:15px">Kavach paid</span><span style="font-weight:700;font-size:18px;color:var(--green);font-family:var(--disp)">₹48,000</span></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="go('home')">Done</button>
+  </section>
+
+  <!-- ===== HELP ===== -->
+  <section class="screen" data-screen="help" data-tab="help">
+    <div class="topbar"><div class="wm"><span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 3l7 3v6c0 4-3 7-7 8-4-1-7-4-7-8V6l7-3z"/></svg></span>Ask Kavach</div><div class="avatar">R</div></div>
+    <div style="flex:1" id="chat">
+      <div class="bubble bot">Hi Rohan 👋 Ask me anything about your insurance — I'll keep it jargon-free.</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px" id="chips">
+      <button class="chip" onclick="ask(this,'What does my motor cover include?','Your Motor Secure plan covers accident damage to your car, injury or damage you cause to others, theft, and fire, floods and storms. It doesn\'t cover normal wear and tear, or driving without a valid licence. Want the full plain-English list?')">What does my cover include?</button>
+      <button class="chip" onclick="ask(this,'How do I claim after an accident?','Tap “Start a claim” on your home screen, pick “Accident”, add a few photos, and submit. That\'s it — we arrange the surveyor and garage, and message you at every step. No forms.')">How do I claim?</button>
+      <button class="chip" onclick="ask(this,'When does my policy renew?','Your Motor Secure policy renews in 12 days. You can renew in one tap from the home screen for ₹7,400 — same cover, paid from your IndusInd account. I\'ll remind you before it\'s due.')">When does it renew?</button>
+    </div>
+  </section>
+
+  </div><!-- /stack -->
+
+  <nav class="tabbar">
+    <button data-tabbtn="home" class="on" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7M5 10v9h14v-9"/></svg>Home</button>
+    <button data-tabbtn="wallet" onclick="go('wallet')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Wallet</button>
+    <button data-tabbtn="claims" onclick="startClaim()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Claims</button>
+    <button data-tabbtn="help" onclick="go('help')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Help</button>
+  </nav>
+</div>
+
+<script>
+const stack=document.getElementById('stack');
+function go(id){
+  stack.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=stack.querySelector(`[data-screen="${id}"]`);
+  if(!el)return;
+  el.classList.add('active'); el.scrollTop=0;
+  const tab=el.getAttribute('data-tab');
+  document.querySelectorAll('[data-tabbtn]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-tabbtn')===tab));
+}
+function startClaim(){ resetPhotos(); go('claimType'); }
+let photos=0;
+function addPhoto(el){ el.classList.remove('add'); el.classList.add('filled'); el.innerHTML=''; photos++; }
+function resetPhotos(){ photos=0; document.querySelectorAll('.photos .ph').forEach(p=>{p.classList.remove('filled');p.classList.add('add');p.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>';}); }
+function ask(btn,q,a){
+  const chat=document.getElementById('chat');
+  const me=document.createElement('div'); me.className='bubble me'; me.textContent=q; chat.appendChild(me);
+  btn.remove();
+  setTimeout(()=>{ const bot=document.createElement('div'); bot.className='bubble bot'; bot.textContent=a; chat.appendChild(bot); chat.scrollTop=chat.scrollHeight; },320);
+  chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
